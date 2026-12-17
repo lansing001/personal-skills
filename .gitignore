@@ -1,0 +1,19 @@
+# Operating system
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editors
+.idea/
+.vscode/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+
+# Common skill dependencies
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
