@@ -25,7 +25,33 @@
 
 ## 下载与安装
 
-### 推荐：下载 ZIP 后导入 CodeBuddy
+### 方式一：使用 npx skills CLI 安装（推荐）
+
+已安装 Node.js 和 npx 时，可以直接从 GitHub 仓库安装，无需手动下载和解压。
+
+先查看仓库中可安装的 Skill：
+
+```bash
+npx skills add lansing001/personal-skills --list
+```
+
+安装到当前项目：
+
+```bash
+npx skills add lansing001/personal-skills --skill llm-questioning-framework
+```
+
+安装到用户级目录，供多个项目使用：
+
+```bash
+npx skills add lansing001/personal-skills --skill llm-questioning-framework --global
+```
+
+按照命令行提示选择要配置的 Agent。目标工具需要受 skills CLI 支持；如果 CodeBuddy 不在其支持列表中，请使用下方的 ZIP 导入方式。
+
+CLI 功能说明：[skills.sh CLI 文档](https://skills.sh/docs/cli)。
+
+### 方式二：下载 ZIP 后导入 CodeBuddy
 
 不需要 npm、Node.js 或额外运行环境。
 
@@ -120,15 +146,18 @@ Kimi Code 会自动重新加载技能目录；如果没有显示，启动新会�
 
 官方说明：[Kimi Code Agent Skills 文档](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html)。
 
-### 为什么不使用 npm
+### npx 与 npm install 的区别
 
-这个 Skill 是包含 `SKILL.md` 的能力包，不是 JavaScript 依赖。单独执行 `npm install` 只会下载文件，不会完成 CodeBuddy、Codex 或 Kimi Code 的 Skill 安装，因此默认不提供 npm 安装方式。
+这个 Skill 是包含 `SKILL.md` 的能力包，源代码托管在 GitHub，不是独立的 JavaScript 依赖或 npm 包。
+
+`npx skills add` 会通过 npx 运行专门的 skills CLI，由 CLI 下载并配置 Skill；单独执行 `npm install` 不会完成 CodeBuddy、Codex 或 Kimi Code 的 Skill 安装。没有 Node.js 或不愿使用 CLI 时，可以直接使用 ZIP。
 
 对于另一台电脑，推荐流程是：
 
 ```text
+支持 skills CLI 的工具：npx skills add lansing001/personal-skills --skill llm-questioning-framework --global
 CodeBuddy：下载 ZIP → 设置 → Skills → 导入 Skill → 选择 ZIP
-Codex / Kimi Code：下载 ZIP → 解压到 ~/.agents/skills/ → 按各自语法调用
+Codex / Kimi Code 手动安装：下载 ZIP → 解压到 ~/.agents/skills/ → 按各自语法调用
 ```
 
 ## 使用方式
