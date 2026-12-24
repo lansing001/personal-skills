@@ -1,0 +1,38 @@
+---
+description: 文件落盘与编码规则——写文件一律用编辑器工具，UTF-8 无 BOM 与换行约定，以及经 pwsh 7 读写/调用外部程序时的写法与排错。
+alwaysApply: true
+enabled: true
+updatedAt: 2026-12-24T00:00:00.000Z
+provider: 
+---
+
+# 文件与编码规则
+
+## 一、落盘方式：一律用编辑器工具
+
+写文件一律用编辑器工具（`write_to_file` / `replace_in_file`），不要用 PowerShell 写文件。
+
+- 适用对象：任何需要落盘的内容（脚本、配置、文档、SQL、代码），包括临时文件。
+- 原因：PowerShell 写文件受版本与默认编码影响（5.1 的 `Set-Content -Encoding UTF8` 会加 BOM、`>` 重定向写成 UTF-16LE、默认换行/代码页差异），是编码与换行问题的主要来源；编辑器工具直接按 UTF-8 无 BOM 写入，且不经过 shell 解析。
+- 允许的例外：仅在必须由程序生成大段输出时（如外部命令的重定向结果），用 `Start-Process -RedirectStandardOutput` 让被调用程序自己写文件，且该命令必须显式走 pwsh 7；或确需脚本内生成文件时，用 pwsh 7 写并按第二节校验编码（写法见第三节）。
+- 需要"读"文件内容时优先用 `read_file`。
+
+## 二、编码与换行
+
+- 编码：所有文件 UTF-8 无 BOM；读写一律显式指定 UTF-8，不依赖平台默认。写完含中文的文件后校验首字节不是 `EF BB BF`。
+- 换行：跟随文件现状，不主动转换、不制造混合换行；新建文件用 LF；`.bat` / `.cmd` 必须 CRLF。查换行用 `git ls-files --eol`、`git diff --check`。
+
+## 三、pwsh 7 读写与外部程序写法
+
+前提：所有命令一律经 pwsh 7 执行（见《编程环境前置说明》「Shell 约定」）。
+
+1. 读：`Get-Content -Encoding UTF8`。
+2. 写（仅限第一节例外的补充情形——编辑器工具不可用、确需脚本内生成文件；常规落盘仍用编辑器工具）：用 pwsh 7 的 `Set-Content -Encoding utf8`，或 `[IO.File]::WriteAllText($p, $t, [Text.UTF8Encoding]::new($false))`。禁用 5.1 的 `Set-Content -Encoding UTF8`（会加 BOM）与 `>` 重定向（写成 UTF-16LE）；写完按第二节校验 BOM。
+3. 调外部程序前先设 `[Console]::OutputEncoding = [Text.Encoding]::UTF8`；外部程序参数用数组 + `@args` 展开，不要手工拼字符串。
+4. 含中文的 `.ps1`：要么保持纯 ASCII，要么必须用 pwsh 7 执行（5.1 解析无 BOM 的中文脚本会失败）。
+
+## 四、排错（命令须在 pwsh 7 下可用）
+
+1. 查 BOM：`[IO.File]::ReadAllBytes($f)[0..2]`，`EF BB BF` 开头即带 BOM。（5.1 的 `Format-Hex` 没有 `-Count` 参数，别用。）
+2. 脚本"无法识别为 cmdlet"/解析失败：先查 BOM 与换行，再确认是不是 5.1 在执行中文脚本。
+3. 输出乱码：确认用的是 pwsh 7、读文件已显式 `-Encoding UTF8`、外部程序已设 `OutputEncoding`。

@@ -1,0 +1,57 @@
+---
+description: 本机语言/CLI/库与路径清单、按任务阶段选择工具的原则，以及 shell 入口约定（pwsh 7）。
+alwaysApply: true
+enabled: true
+updatedAt: 2026-12-24T00:00:00.000Z
+provider: 
+---
+
+# 编程环境前置说明
+
+本机已安装多种语言运行时与 CLI，均可直接调用。执行任务时按阶段挑选最合适的工具，不要默认"只有 Java 可用"；临时验证、实现过程可用任意语言，结论的落地产物必须使用项目自身的语言与风格。
+
+## 可调用命令
+
+| 命令 | 版本 | 安装目录（命令不可用时的兜底路径） |
+| --- | --- | --- |
+| `pwsh` | PowerShell 7（**唯一 shell 入口**，见下文「Shell 约定」） | `C:\Program Files\PowerShell\7\` |
+| `curl` | curl 8.0.1（Windows 自带） | `C:\Windows\System32\` |
+| `python` / `py` | Python 3.12.5 | `C:\Users\Administrator\AppData\Local\Programs\Python\Python312\` |
+| `mysql` | MySQL 8.4.13 | `D:\Softwares\MySQL\mysql-8.4.13.1-winx64\bin` |
+| `git` | Git | `D:\Softwares\Git\cmd` |
+| GNU 工具（`grep` / `sed` / `awk` / `find` / `sort` / `uniq` / `xargs` / `sha256sum` 等） | Git for Windows 自带（grep 3.0）；**默认不用，仅兜底**，须全路径调用 | `D:\Softwares\Git\usr\bin` |
+| `java` / `javac` | JDK 1.8.0_202 | `D:\Softwares\Java\jdk1.8.0_202\bin` |
+| `mvn` | Maven 3.8.4（`JAVA_HOME` 指向 JDK 1.8） | `D:\Softwares\apache-maven-3.8.4\bin` |
+| `tasklist` / `taskkill` / `netstat` | Windows 自带 | `C:\Windows\System32\` |
+| `node` / `npm` | Node v22.23.1 | `D:\Softwares\nodejs\` |
+| `gh` | GitHub CLI | `D:\Applications\GitHub CLI\` |
+
+## 本机路径
+
+- 本地 Maven 仓库：`D:\Softwares\maven-repository\`
+- JDK 所在目录：`D:\Softwares\Java\`（JDK 1.8 为 `jdk1.8.0_202`；另有 `jdk17`、`jdk21`，需要时用绝对路径或临时 `$env:JAVA_HOME='D:\Softwares\Java\jdk21'`，不改全局 PATH）
+- MySQL JDBC 驱动：`D:\Softwares\maven-repository\mysql\mysql-connector-java\`
+- 命令首次使用前不确定可用性时，做一次轻量探测（如 `python --version`），不要因假设不可用而改用更重的方案。
+
+## 工具选择
+
+1. **不局限单一语言**：每种语言/工具都有局限，按阶段选最合适的，目标是提高整体执行效率。
+2. **阶段参考**（每类只留一个首选，避免临场权衡）：
+   - 快速验证原型 / 一次性脚本 / 文本与结构化数据处理（JSON、CSV、Excel、抽列、排序去重、批量改写、文件比对）：**Python**；前端与 JS 生态用 **Node.js**。
+   - 轻量管道操作（筛选、排序、分组）：pwsh cmdlet（`Where-Object` / `Sort-Object` / `Group-Object`）。
+   - 数据库检索与验证：**MySQL CLI** 直连查询，不为查几条数据启动应用或写 Java 诊断类。
+   - 项目代码落地：**Java + Spring Boot + MyBatis**（与项目一致）。
+   - 编译 / 构建 / 重启服务：**Maven**，按模块缩小粒度，用 JDK 1.8。
+   - 回归测试 / 接口验证：直接调本地服务接口（带 Authorization 请求头），或用脚本批量回归。
+   - 仓库与协作：**GitHub CLI**。
+3. **产物一致，手段不限**：落地产物必须是项目自身的技术栈与风格（Java / MyBatis XML / SQL）；实现手段可任选最趁手的工具，不要求"用项目语言去改"。
+
+## Shell 约定
+
+1. **所有命令一律经 pwsh 7 执行，禁用系统自带 PowerShell 5.1（`powershell.exe`）**：5.1 在编码、引号与 `$` 展开、参数解析上坑多。
+   - 短路径：`C:\PROGRA~1\PowerShell\7\pwsh.exe`；完整路径：`C:\Program Files\PowerShell\7\pwsh.exe`
+   - 脚本优先 `pwsh -File xxx.ps1`；行内命令外层用单引号，不要写 `-Command "含 $ 的字符串"`（外层若是 5.1 会先展开 `$var`、把参数拼坏）。
+   - **pwsh 是 shell，Python / MySQL / Git 等是它调用的程序，二者不冲突。**
+2. GNU 工具（`D:\Softwares\Git\usr\bin`）仅作兜底：默认不用，只在 pwsh / Python 明显更麻烦且确需时用**全路径**调用（`find` / `sort` / `diff` / `bash` / `tar` 直接敲会命中 Windows 或 PowerShell 别名，不要裸名调用）；也不要在 pwsh 里嵌套 `bash -c` 写复杂逻辑（引号与 `$` 会二次展开）。
+3. 找文件、搜代码优先用内置搜索工具，不为看内容起 shell。
+4. 写文件、编码、换行与 pwsh 读写写法见《文件与编码规则》；Git 暂存区要求见《Git 规则》。

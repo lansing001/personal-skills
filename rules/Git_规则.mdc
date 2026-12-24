@@ -1,0 +1,12 @@
+---
+description: Git 暂存区规则——新增的 Java 类、XML、DDL SQL 等代码相关文件必须 git add 纳入追踪；md 文档、临时脚本与导出文件不入暂存区。
+alwaysApply: true
+enabled: true
+updatedAt: 2026-12-24T00:00:00.000Z
+provider: 
+---
+
+# Git 规则
+
+1. 每次新添加的与项目代码相关的文件（如 Java 类、XML、DDL SQL 脚本等），都需要执行 `git add <file>` 命令将其加入暂存区，确保新文件被 Git 追踪。
+2. 例外（不入暂存区）：`md` 文档、临时脚本、验证用的脚本与导出文件；批量替换类脚本放临时目录。
